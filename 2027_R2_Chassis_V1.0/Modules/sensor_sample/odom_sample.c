@@ -8,14 +8,7 @@
 #define ODOM_RX_BUF_SIZE  256
 
 static uint8_t odom_rx_buf[ODOM_RX_BUF_SIZE];
-
 TaskHandle_t Odom_RxHandle = NULL;
-
-/* ==================== 码盘协议解码 ====================
- * 帧格式（共 58 字节，小端）：
- *   0xAA 0x55 | Payload长度(2B) | 时间戳ms(4B) |
- *   位姿 6×float(24B) | 速度 6×float(24B) | CRC16(2B)
- * =====================================================*/
 Odom_t odom;
 
 static uint8_t odom_idx = 0;

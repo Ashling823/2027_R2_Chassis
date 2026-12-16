@@ -27,6 +27,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "sensor_sample.h"
+#include "../App/chassis_control.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -100,7 +101,11 @@ void MX_FREERTOS_Init(void) {
   /* add threads, ... */
   xTaskCreate(Joystick_Rx_task, "joystick_rx", 256, NULL, osPriorityNormal, &Joystick_RxHandle);
   xTaskCreate(DT35_Rx_task,    "dt35_rx",    256, NULL, osPriorityNormal, &DT35_RxHandle);
-  xTaskCreate(Odom_Rx_task,    "odom_rx",    256, NULL, osPriorityNormal, &Odom_RxHandle);
+  /* UART7 is reserved for IMU. Leave Odom_Rx_task stopped. */
+  if (xTaskCreate(IMU_Rx_task, "imu_rx", 256, NULL, osPriorityNormal, &IMU_RxHandle) != pdPASS)
+    Error_Handler();
+  if (xTaskCreate(Chassis_Control, "chassis_ctrl", 256, NULL, osPriorityNormal, NULL) != pdPASS)
+    Error_Handler();
   /* USER CODE END RTOS_THREADS */
 
   /* USER CODE BEGIN RTOS_EVENTS */

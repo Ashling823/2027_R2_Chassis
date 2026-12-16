@@ -2,6 +2,11 @@
 
 static uint8_t bsp_can_inited = 0;
 
+/* FDCAN1 配置为 3 个专用发送缓冲（TxBuffersNbr=3，无发送 FIFO），
+ * 因此发送走专用发送缓冲，轮询 0/1/2 找一个空闲的用。 */
+#define BSP_CAN_TX_BUFFER_NUM  3u
+static uint8_t bsp_can_tx_buf_idx = 0;
+
 /* 底层发送：指定 handle，dlc 为字节数(0~8) */
 static void bsp_can_send_handle(FDCAN_HandleTypeDef *hfdcan,
                                 uint32_t id, uint8_t is_ext,
@@ -22,7 +27,18 @@ static void bsp_can_send_handle(FDCAN_HandleTypeDef *hfdcan,
     tx.TxEventFifoControl  = FDCAN_NO_TX_EVENTS;
     tx.MessageMarker       = 0;
 
-    HAL_FDCAN_AddMessageToTxFifoQ(hfdcan, &tx, (uint8_t *)data);
+    /* 轮询专用发送缓冲，找到空闲的立即发送；全部占用时本帧丢弃 */
+    for (uint8_t i = 0; i < BSP_CAN_TX_BUFFER_NUM; i++)
+    {
+        uint32_t loc = (uint32_t)1u << bsp_can_tx_buf_idx;
+        bsp_can_tx_buf_idx = (bsp_can_tx_buf_idx + 1u) % BSP_CAN_TX_BUFFER_NUM;
+
+        if (HAL_FDCAN_AddMessageToTxBuffer(hfdcan, &tx, data, loc) == HAL_OK)
+        {
+            HAL_FDCAN_EnableTxBufferRequest(hfdcan, loc);
+            return;
+        }
+    }
 }
 
 void BSP_CAN_Init(void)

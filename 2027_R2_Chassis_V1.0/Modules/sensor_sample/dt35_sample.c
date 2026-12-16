@@ -4,22 +4,19 @@
 #include <stdint.h>
 #include <string.h>
 
-/* DT35 接收：UART4 */
 #define DT35_UART         huart4
 #define DT35_RX_BUF_SIZE  256
 
 static uint8_t dt35_rx_buf[DT35_RX_BUF_SIZE];
-
 TaskHandle_t DT35_RxHandle = NULL;
-
-float dt35_distance[DT35_NUM];  // DT35 测量得到的实际距离
-
+float dt35_distance[DT35_NUM];
+uint32_t dt35_rx_cnt;
 static uint8_t dt35_idx  = 0;
 static uint8_t dt35_data[16];
 
-static void DT35_Decode(uint8_t *buf, uint8_t pos)
+static void DT35_Decode(uint8_t *buf, uint16_t pos)
 {
-    for (uint8_t i = 0; i < pos; i++)
+    for (uint16_t i = 0; i < pos; i++)
     {
         uint8_t byte = buf[i];
 
@@ -70,6 +67,7 @@ static void DT35_Decode(uint8_t *buf, uint8_t pos)
             {
                 dt35_idx = 0;
                 memcpy(dt35_distance, dt35_data, sizeof(dt35_distance));   // 小端，直接拷贝还原 float
+                dt35_rx_cnt++;
             }
             else
             {
@@ -82,16 +80,31 @@ static void DT35_Decode(uint8_t *buf, uint8_t pos)
 
 void DT35_Rx_task(void *arg)
 {
-    HAL_UARTEx_ReceiveToIdle_DMA(&DT35_UART, dt35_rx_buf, DT35_RX_BUF_SIZE);
+    (void)arg;
+    uint16_t last = 0;
 
     for (;;)
     {
-        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+        if (DT35_UART.RxState == HAL_UART_STATE_READY)
+        {
+            last = 0;
+            dt35_idx = 0;
+            SCB_CleanInvalidateDCache_by_Addr(dt35_rx_buf, DT35_RX_BUF_SIZE);
+            HAL_UARTEx_ReceiveToIdle_DMA(&DT35_UART, dt35_rx_buf, DT35_RX_BUF_SIZE);
+        }
 
-        uint16_t len = DT35_RX_BUF_SIZE - __HAL_DMA_GET_COUNTER(DT35_UART.hdmarx);
-        if (len > 0 && len <= DT35_RX_BUF_SIZE)
-            DT35_Decode(dt35_rx_buf, len);
+        ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(5));
+        if (DT35_UART.RxState != HAL_UART_STATE_BUSY_RX) continue;
 
-        HAL_UARTEx_ReceiveToIdle_DMA(&DT35_UART, dt35_rx_buf, DT35_RX_BUF_SIZE);
+        uint16_t pos = (DT35_RX_BUF_SIZE - __HAL_DMA_GET_COUNTER(DT35_UART.hdmarx)) % DT35_RX_BUF_SIZE;
+        if (pos == last) continue;
+        SCB_InvalidateDCache_by_Addr(dt35_rx_buf, DT35_RX_BUF_SIZE);
+        if (pos < last)
+        {
+            DT35_Decode(dt35_rx_buf + last, DT35_RX_BUF_SIZE - last);
+            last = 0;
+        }
+        DT35_Decode(dt35_rx_buf + last, pos - last);
+        last = pos;
     }
 }

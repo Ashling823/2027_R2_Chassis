@@ -31,18 +31,13 @@ int16_t Phy_speed_to_send(float phy_speed,uint16_t fix_point)
     return phy_speed*fix_point;
 }
 
+//手感优化
 float Joystick_feel_optimizing(float input, float *previous,
                               float expo, float tau, float dt)
 {
-    if (!previous) return 0.0f;
-    if (!isfinite(*previous)) *previous = 0.0f;
-    if (!isfinite(input) || !isfinite(expo) || !isfinite(tau) ||
-        !isfinite(dt) || dt <= 0.0f || tau < 0.0f)
-        return *previous;
     input = fmaxf(-1.0f, fminf(1.0f, input));
     expo = fmaxf(0.0f, fminf(1.0f, expo));
     float target = (1.0f - expo) * input + expo * input * input * input;
-    /* 三次曲线降低中心灵敏度，一阶低通抑制抖动。 */
     *previous = fmaxf(-1.0f, fminf(1.0f, *previous + dt / (tau + dt) * (target - *previous)));
     return *previous;
 }

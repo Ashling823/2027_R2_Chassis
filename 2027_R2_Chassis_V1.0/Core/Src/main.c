@@ -28,6 +28,10 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#if defined(__CC_ARM) && !defined(__MICROLIB)
+#include <stdio.h>
+#pragma import(__use_no_semihosting)
+#endif
 
 /* USER CODE END Includes */
 
@@ -62,6 +66,28 @@ void MX_FREERTOS_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+#if defined(__CC_ARM) && !defined(__MICROLIB)
+/* Standalone ARMCC5 runtime. Keep diagnostics off the sensor UARTs. */
+struct __FILE { int handle; };
+FILE __stdout;
+int fputc(int ch, FILE *stream)
+{
+  (void)stream;
+  return ch;
+}
+
+void _ttywrch(int ch)
+{
+  (void)ch;
+}
+
+void _sys_exit(int code)
+{
+  (void)code;
+  Error_Handler();
+  for (;;) {}
+}
+#endif
 
 /* USER CODE END 0 */
 
@@ -114,6 +140,8 @@ int main(void)
   MX_UART9_Init();
   MX_FDCAN2_Init();
   MX_FDCAN3_Init();
+  MX_USART6_UART_Init();
+  MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
 
   /* USER CODE END 2 */

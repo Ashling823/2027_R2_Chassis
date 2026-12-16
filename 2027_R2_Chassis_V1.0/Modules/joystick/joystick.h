@@ -1,5 +1,5 @@
-#ifndef JOYSTICK_H
-#define JOYSTICK_H
+#ifndef __JOYSTICK_H
+#define __JOYSTICK_H
 #include <stdint.h>
 
 float Normalize_joystick(int32_t raw, int16_t deadzone);
