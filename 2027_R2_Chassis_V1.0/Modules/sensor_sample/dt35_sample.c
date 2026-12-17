@@ -10,7 +10,7 @@
 static uint8_t dt35_rx_buf[DT35_RX_BUF_SIZE];
 TaskHandle_t DT35_RxHandle = NULL;
 float dt35_distance[DT35_NUM];
-uint32_t dt35_rx_cnt;
+TickType_t dt35_last_time;
 static uint8_t dt35_idx  = 0;
 static uint8_t dt35_data[16];
 
@@ -66,8 +66,10 @@ static void DT35_Decode(uint8_t *buf, uint16_t pos)
             if (dt35_idx >= 20)
             {
                 dt35_idx = 0;
-                memcpy(dt35_distance, dt35_data, sizeof(dt35_distance));   // 小端，直接拷贝还原 float
-                dt35_rx_cnt++;
+                taskENTER_CRITICAL();
+                memcpy(dt35_distance, dt35_data, sizeof(dt35_distance));
+                dt35_last_time = xTaskGetTickCount();
+                taskEXIT_CRITICAL();
             }
             else
             {

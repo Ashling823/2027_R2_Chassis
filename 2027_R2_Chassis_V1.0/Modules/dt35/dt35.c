@@ -10,10 +10,10 @@ extern float dt35_distance[DT35_NUM];
 //原点的距离需要包括高度（0.0.0）
 const DT35_calibration_t dt35[DT35_NUM] =
 {
-    {0.35f, 0.0f, 0.05f, 0.0f}, // 前-01
-    {0.35f, 0.0f, 0.05f, 0.0f}, // 左-02
-    {0.35f, 0.0f, 0.05f, 0.0f}, // 后-03
-    {0.35f, 0.0f, 0.05f, 0.0f}, // 右-04
+    {0.35f, 0.0f, 0.05f, 0.0f}, // 0 前左
+    {0.35f, 0.0f, 0.05f, 0.0f}, // 1 前右
+    {0.35f, 0.0f, 0.05f, 0.0f}, // 2 左
+    {0.35f, 0.0f, 0.05f, 0.0f}, // 3 右
 };
 
 void DT35_Distance_to_baselink(DT35_ID_e dt35_id, DT35_point_t *real_distance, float measure)

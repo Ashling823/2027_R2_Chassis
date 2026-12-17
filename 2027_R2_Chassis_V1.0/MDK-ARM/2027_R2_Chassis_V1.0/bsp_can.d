@@ -42,3 +42,4 @@
 2027_r2_chassis_v1.0\bsp_can.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_tim_ex.h
 2027_r2_chassis_v1.0\bsp_can.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart.h
 2027_r2_chassis_v1.0\bsp_can.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart_ex.h
+2027_r2_chassis_v1.0\bsp_can.o: D:\Download\Development\IDE\Keil_v5\ARM\ARMCC\Bin\..\include\string.h

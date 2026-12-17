@@ -2,6 +2,7 @@
 #include <math.h>
 
 //对摇杆的单个通道做归一化处理，并确定死区
+//归一化+死区处理
 float Normalize_joystick(int32_t raw,int16_t deadzone)
 {
     if (raw >= -deadzone && raw <= deadzone)
@@ -29,6 +30,13 @@ float Joystick_to_actual_speed(float joystick,float max_phy_speed)
 int16_t Phy_speed_to_send(float phy_speed,uint16_t fix_point)
 {
     return phy_speed*fix_point;
+}
+
+int16_t Joystick_Process(int32_t raw, int16_t deadzone,float max_speed, uint16_t fix_point)
+{
+    float norm = Normalize_joystick(raw, deadzone);  //归一化并确定死区
+    float phy = Joystick_to_actual_speed(norm, max_speed);//转换成实际物理值
+    return Phy_speed_to_send(phy, fix_point);//乘以定点数准备下发
 }
 
 //手感优化

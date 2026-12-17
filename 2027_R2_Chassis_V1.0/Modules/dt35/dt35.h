@@ -5,10 +5,10 @@
 #define PI 3.1415926
 
 typedef enum{
-    DT35_FRONT,
-    DT35_LEFT,
-    DT35_BACK,
-    DT35_RIGHT
+    DT35_FRONT_LEFT = 0,   // 0 前左
+    DT35_FRONT_RIGHT,      // 1 前右
+    DT35_LEFT,             // 2 左
+    DT35_RIGHT             // 3 右
 }DT35_ID_e;
 
 typedef struct{

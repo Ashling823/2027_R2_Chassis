@@ -21,13 +21,14 @@
 #include "FreeRTOS.h"
 #include "cmsis_os2.h"
 #include "dma.h"
+#include "eth.h"
 #include "fdcan.h"
-#include "lwip.h"
 #include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "bsp_can.h"
 #if defined(__CC_ARM) && !defined(__MICROLIB)
 #include <stdio.h>
 #pragma import(__use_no_semihosting)
@@ -67,25 +68,11 @@ void MX_FREERTOS_Init(void);
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 #if defined(__CC_ARM) && !defined(__MICROLIB)
-/* Standalone ARMCC5 runtime. Keep diagnostics off the sensor UARTs. */
-struct __FILE { int handle; };
-FILE __stdout;
-int fputc(int ch, FILE *stream)
+void _sys_exit(int status)
 {
-  (void)stream;
-  return ch;
-}
-
-void _ttywrch(int ch)
-{
-  (void)ch;
-}
-
-void _sys_exit(int code)
-{
-  (void)code;
-  Error_Handler();
-  for (;;) {}
+    (void)status;
+    Error_Handler();
+    for (;;) {}
 }
 #endif
 
@@ -142,8 +129,11 @@ int main(void)
   MX_FDCAN3_Init();
   MX_USART6_UART_Init();
   MX_USART1_UART_Init();
+  //MX_ETH_Init();
+  MX_USART2_UART_Init();
+  MX_USART3_UART_Init();
   /* USER CODE BEGIN 2 */
-
+  BSP_CAN_Init();
   /* USER CODE END 2 */
 
   /* Init scheduler */

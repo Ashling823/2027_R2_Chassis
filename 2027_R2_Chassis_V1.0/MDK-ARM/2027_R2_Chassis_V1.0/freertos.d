@@ -51,4 +51,4 @@
 2027_r2_chassis_v1.0\freertos.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart_ex.h
 2027_r2_chassis_v1.0\freertos.o: ../Drivers/CMSIS/RTOS2/Include/cmsis_os2.h
 2027_r2_chassis_v1.0\freertos.o: ../Modules/sensor_sample/sensor_sample.h
-2027_r2_chassis_v1.0\freertos.o: ..\App\../App/chassis_control.h
+2027_r2_chassis_v1.0\freertos.o: ../App/../App/chassis_control.h

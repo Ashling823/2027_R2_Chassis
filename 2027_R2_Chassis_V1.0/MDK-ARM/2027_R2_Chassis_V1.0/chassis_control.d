@@ -53,5 +53,7 @@
 2027_r2_chassis_v1.0\chassis_control.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_tim_ex.h
 2027_r2_chassis_v1.0\chassis_control.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart.h
 2027_r2_chassis_v1.0\chassis_control.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart_ex.h
+2027_r2_chassis_v1.0\chassis_control.o: D:\Download\Development\IDE\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
 2027_r2_chassis_v1.0\chassis_control.o: ..\App\../Modules/joystick/joystick.h
 2027_r2_chassis_v1.0\chassis_control.o: ../Modules/dt35/dt35.h
+2027_r2_chassis_v1.0\chassis_control.o: ..\App\../Modules/Motor_lib/dm.h

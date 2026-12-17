@@ -5,7 +5,7 @@
 /*
  * R2遥控的3类帧：
  *   硬件输入(TYPE=0x02, CMD=0x0010)：摇杆+按键，INPUT_STATE
- *   上台阶指令(TYPE=0x01, CMD=0x0040)：屏幕经遥控器转发
+ *   上下台阶指令(TYPE=0x01, CMD=0x0040)：屏幕经遥控器转发
  *   机械臂指令(TYPE=0x01, CMD=0x0030)：臂编号、动作、保留字节
  */
 #define JOYSTICK_UART huart6
@@ -17,7 +17,7 @@
 #define R2_TYPE_FROM_STM32 0x02u
 #define R2_CMD_INPUT_STATE 0x0010u
 #define R2_CMD_ARM 0x0030u
-#define R2_CMD_UP_STAIRS 0x0040u
+#define R2_CMD_STAIRS 0x0040u
 #define R2_MAX_DATA 64u
 #define R2_INPUT_STATE_N 10u /* keys + four int16 axes + flags */
 
@@ -61,7 +61,8 @@ static void Joystick_Parse(const uint8_t *f, uint8_t type, uint16_t cmd, uint8_t
         robot_rc.last_time = xTaskGetTickCount();
         robot_rc.rx_cnt++;
     }
-    else if (type == R2_TYPE_TO_STM32 && cmd == R2_CMD_UP_STAIRS && n == 3)
+    else if (type == R2_TYPE_TO_STM32 && cmd == R2_CMD_STAIRS && n == 3 &&
+             (f[6] == R2_STEP_UP || f[6] == R2_STEP_DOWN))
     {
         robot_rc.target_step = f[6]; /* DATA[0] */
         robot_rc.step_update_flag = 1;
